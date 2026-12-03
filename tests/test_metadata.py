@@ -10,8 +10,8 @@ from text_to_sql.metadata.rubric import (condition_descriptions, condition_terms
 from text_to_sql.metadata.snapshots import SnapshotError, load_snapshot, validate_snapshot_set
 
 DATA = Path(__file__).resolve().parents[1] / "data/metadata"
-SCHEMA = {"tables": [{"name": "film", "columns": [{"name": "film_id"}, {"name": "length"}]},
-                     {"name": "rental", "columns": [{"name": "return_date"}]}]}
+SCHEMA = {"tables": [{"name": "film", "columns": [{"name": "film_id", "nullable": False}, {"name": "length", "nullable": True}]},
+                     {"name": "rental", "columns": [{"name": "return_date", "nullable": True}]}]}
 URL = "https://dev.mysql.com/doc/sakila/en/sakila-structure-tables-film.html"
 
 
@@ -20,8 +20,8 @@ def write(directory: Path, tables=None, columns=None, terms=None):
     tables = tables or [["film", "Katalog judul film.", "Satu baris mewakili satu judul film.", "Dirujuk oleh rental melalui inventory.", URL],
                         ["rental", "Catatan transaksi penyewaan.", "Satu baris mewakili satu penyewaan.", "Merujuk inventory.", URL]]
     columns = columns or [["film", "film_id", "Penanda unik film.", "Bilangan bulat.", "Bilangan bulat positif unik.", "Selalu terisi.", "Kunci utama film.", URL],
-                          ["film", "length", "Durasi pemutaran film.", "Bilangan bulat dalam menit.", "Bilangan bulat positif.", "Dapat kosong jika durasi tidak tercatat.", "Atribut film.", URL],
-                          ["rental", "return_date", "Waktu pengembalian tercatat.", "Tanggal dan waktu.", "Tidak lebih awal dari waktu sewa.", "Kosong berarti belum dikembalikan.", "Penanda pengembalian.", URL]]
+                          ["film", "length", "Durasi pemutaran film.", "Bilangan bulat dalam menit.", "Bilangan bulat positif.", "Boleh kosong jika durasi tidak tercatat.", "Atribut film.", URL],
+                          ["rental", "return_date", "Waktu pengembalian tercatat.", "Tanggal dan waktu.", "Tidak lebih awal dari waktu sewa.", "Boleh kosong jika belum dikembalikan.", "Penanda pengembalian.", URL]]
     terms = terms or [["late-return", "Keterlambatan", "Pengembalian setelah periode sewa.", "Bandingkan return_date dengan length.", "Tanpa pengecualian.", "film.length;rental.return_date", URL]]
     for name, header, rows in (("tables.csv", ["table", "definition", "row_meaning", "relationships", "source_url"], tables),
                                ("columns.csv", ["table", "column", "definition", "format", "values", "nulls", "role", "source_url"], columns),
@@ -41,7 +41,7 @@ def test_valid_metadata_renders_each_condition_with_the_same_components(tmp_path
     detailed = {d["target"]: d["description"] for d in condition_descriptions(metadata, "S2")}
     assert short["film.length"] == "Durasi pemutaran film."
     assert detailed["film.length"] == ("Durasi pemutaran film. Format: Bilangan bulat dalam menit. Nilai: Bilangan bulat positif. "
-                                       "Kosong: Dapat kosong jika durasi tidak tercatat. Peran: Atribut film.")
+                                       "Kosong: Boleh kosong jika durasi tidak tercatat. Peran: Atribut film.")
     assert all(text.count(": ") == 4 for target, text in detailed.items() if "." in target)
     assert all(text.count(": ") == 2 for target, text in detailed.items() if "." not in target)
     term = condition_terms(metadata, "S3")[0]
@@ -52,6 +52,7 @@ def test_valid_metadata_renders_each_condition_with_the_same_components(tmp_path
     (["film", "length", "Durasi pemutaran film yang tercatat pada katalog.", "Menit.", "Positif.", "Boleh kosong.", "Atribut.", URL], "definition"),
     (["film", "length", "Durasi pemutaran film.", "Menit.", "", "Boleh kosong.", "Atribut.", URL], "values: empty"),
     (["film", "length", "Durasi pemutaran film.", "Menit.", "Positif", "Boleh kosong.", "Atribut.", URL], "values: must be one line"),
+    (["film", "length", "Durasi pemutaran film.", "Menit.", "Positif.", "Selalu terisi.", "Atribut.", URL], "nulls: must say"),
 ])
 def test_missing_or_irregular_components_are_reported(tmp_path, column, problem):
     base = write(tmp_path / "base")

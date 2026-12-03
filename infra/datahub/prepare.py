@@ -45,6 +45,8 @@ def main() -> int:
         if "volumes" in service:
             service["volumes"] = [mount for mount in service["volumes"] if mount.get("type") != "bind"]
         service["mem_limit"] = limits[name]
+        if "restart" in service:
+            service["restart"] = "no"  # services are started explicitly, never restarted automatically
         environment = service.get("environment", {})
         if "UI_INGESTION_DEFAULT_CLI_VERSION" in environment:
             environment["UI_INGESTION_DEFAULT_CLI_VERSION"] = "1.7.0.17"

@@ -251,7 +251,7 @@ services:
     image: mysql@sha256:212fe73edca5df6ff14826d5eb975c914bfb91f82a2e923f9050568f99525da1
     networks:
       default: null
-    restart: "no"
+    restart: 'no'
     volumes:
     - type: volume
       source: mysqldata

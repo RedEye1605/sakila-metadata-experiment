@@ -2,9 +2,13 @@
 
 Every element of one kind has the same components, in the same order, and none may be empty:
 
-* S1, short definition (tables and columns): one phrase of 2-5 words that states what the
-  element is (essential meaning, ISO/IEC 11179-4 rules for data definitions).
-* S2, detailed description = S1 plus fixed components.
+* S1, short definition (tables and columns): one noun phrase of 2-5 words that states what
+  the element is. ISO/IEC 11179-4:2004 requires a descriptive phrase (4.1 c) that states the
+  essential meaning (4.2 a), is concise (4.2 c), and carries no usage information (4.2 e); it
+  gives no word count, so 2-5 words is the operational bound of such a phrase (a head noun
+  with its modifier, without the units, values, or roles that belong to S2).
+* S2, detailed description = S1 plus fixed components (ISO/IEC 11179-4, 4.2 g: the same
+  terminology and logical structure for related definitions).
   - Column: Format, Nilai (valid values), Kosong (whether NULL is allowed and what it means),
     Peran (business role and relationships, including how it differs from similar columns),
     following BIRD's column and value descriptions (Li et al., 2023).
@@ -135,10 +139,14 @@ def validate_business_metadata(metadata: BusinessMetadata, technical_schema: dic
         if set(targets) != expected:
             missing, extra = sorted(expected - set(targets)), sorted(set(targets) - expected)
             problems.append(f"{label}: coverage differs from the schema (missing {missing}, unknown {extra})")
+    nullable = {f"{table['name']}.{column['name']}": column.get("nullable") for table in technical_schema["tables"] for column in table["columns"]}
     for item in metadata.tables + metadata.columns:
         low, high = DEFINITION_WORDS
-        if not item.definition.endswith(".") or not low <= word_count(item.definition) <= high:
+        if not item.definition.endswith(".") or not low <= word_count(item.definition) <= high or any(mark in item.definition for mark in ":;"):
             problems.append(f"{item.target}.definition: one phrase of {low}-{high} words ending with a period")
+        if isinstance(item, ColumnMetadata) and nullable.get(item.target) is not None:
+            if nullable[item.target] != item.nulls.startswith("Boleh kosong") or (not nullable[item.target] and item.nulls != "Selalu terisi."):
+                problems.append(f"{item.target}.nulls: must say 'Selalu terisi.' for NOT NULL or start with 'Boleh kosong' for NULL columns")
         labels = COLUMN_LABELS if isinstance(item, ColumnMetadata) else TABLE_LABELS
         for name, _ in labels:
             _check_sentence(f"{item.target}.{name}", getattr(item, name), problems)
