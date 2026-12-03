@@ -23,7 +23,8 @@ from .technical import audit_connector, reconcile_native_types
 
 
 def _metadata_python(config: Settings) -> Path:
-    path = config.path("environments/metadata/.venv/bin/python")
+    # Not resolved: the venv's python is a symlink, and following it would leave the venv.
+    path = config.root / "environments/metadata/.venv/bin/python"
     if not path.exists():
         raise FileNotFoundError("Create the metadata environment first: uv sync --project environments/metadata")
     return path
@@ -91,7 +92,7 @@ def prepare_snapshots(config: Settings, *, conditions: tuple[str, ...] = CONDITI
         write_once(export_request, canonical_json({
             "condition": condition, "dataset_urns": urns, "term_urns": [term["urn"] for term in terms],
             "gms_url": config.datahub.gms_url, "token_file": str(config.path(config.datahub.token_file)),
-            "server_executable": str(config.path("environments/metadata/.venv/bin/mcp-server-datahub")),
+            "server_executable": str(config.root / "environments/metadata/.venv/bin/mcp-server-datahub"),
             "field_description_length_limit": config.datahub.field_description_length_limit,
             "description_length_limit": config.datahub.description_length_limit}))
         exports = [folder / "exports" / f"{condition}-{label}" for label in ("first", "second")]
