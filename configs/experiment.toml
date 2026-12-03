@@ -1,0 +1,57 @@
+# Settings of the Text-to-SQL experiment. Paths are relative to the repository root.
+# Secrets (database passwords, DataHub token) live in secrets/ and are never written here.
+root = ".."
+
+[paths]
+questions = "data/questions.jsonl"
+reference_sql = "data/reference_sql.jsonl"
+data_variations = "data/data_variations.json"
+metadata = "data/metadata"
+prompt_template = "prompts/generation.txt"
+outputs = "outputs"
+
+[database]
+host = "127.0.0.1"
+port = 13306
+database = "sakila"
+username = "experiment_reader"
+password_file = "secrets/reader_password.txt"
+container_name = "sakila-research-mysql"
+query_timeout_ms = 10000
+max_rows = 100000
+time_names_locale = "en_US"
+
+[datahub]
+gms_url = "http://127.0.0.1:18080"
+ui_url = "http://127.0.0.1:19002"
+token_file = "secrets/datahub_token.txt"
+platform_instance = "sakila-research"
+
+# Local llama.cpp server started from infra/llm/compose.yaml.
+[inference]
+base_url = "http://127.0.0.1:18083"
+model_id = "sakila-qwen35-9b-q4km"
+context_tokens = 16384
+max_output_tokens = 4096
+safety_margin_tokens = 256
+temperature = 0.6
+top_p = 0.95
+top_k = 20
+timeout_s = 1200
+
+[model]
+file = "downloads/models/qwen3.5-9b/Qwen3.5-9B-Q4_K_M.gguf"
+sha256 = "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+source_repository = "unsloth/Qwen3.5-9B-GGUF"
+source_revision = "3885219b6810b007914f3a7950a8d1b469d598a5"
+quantization = "Q4_K_M"
+
+# 30 questions x 4 conditions x 5 repetitions = 600 trials.
+[experiment]
+conditions = ["S0", "S1", "S2", "S3"]
+repetitions = 5
+order_seed = 2026102801
+inference_seed_base = 2026102803
+analysis_seed = 2026102802
+permutations = 100000
+bootstrap_resamples = 10000
