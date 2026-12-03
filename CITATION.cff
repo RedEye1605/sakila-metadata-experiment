@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Please cite this software when reusing the pipeline."
+title: "Sakila Text-to-SQL: metadata enrichment and Execution Accuracy"
+type: software
+authors:
+  - name: RedEye1605
+    alias: RedEye1605
+license: MIT
+repository-code: "https://github.com/RedEye1605/sakila-metadata-experiment"
+url: "https://github.com/RedEye1605/sakila-metadata-experiment"
+abstract: "A Text-to-SQL pipeline that compares four metadata conditions on the MySQL Sakila database: technical metadata only (S0), plus short descriptions (S1), plus detailed descriptions (S2), and plus business rules (S3). Metadata is managed in DataHub, read through the Model Context Protocol, sent to a local LLM, and scored with Execution Accuracy using paired question-level statistics."
+keywords:
+  - text-to-sql
+  - metadata
+  - datahub
+  - model-context-protocol
+  - execution-accuracy

@@ -1,0 +1,2 @@
+# Normalize text files to LF so hashes of data and prompt files are identical on every OS.
+* text=auto eol=lf
