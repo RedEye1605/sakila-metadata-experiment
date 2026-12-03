@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+
+# Local only: credentials, downloads (Sakila files, model weights), generated outputs
+.env
+.env.*
+!.env.example
+secrets/
+downloads/
+outputs/
+*.gguf
+environments/metadata/.venv/
+
+# Local thesis workspace and assistant notes, never published
+/skripsi/
+/AGENTS.md
