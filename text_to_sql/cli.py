@@ -64,12 +64,12 @@ def main(argv: list[str] | None = None) -> int:
             return 1 if mismatches else 0
         elif args.command == "metadata":
             if args.action == "check":
-                from .metadata.rubric import load_business_metadata, validate_business_metadata
+                from .metadata.rubric import definition_lengths, load_business_metadata, validate_business_metadata
                 baseline = json.loads((outputs / "database" / "baseline.json").read_bytes())
                 metadata = load_business_metadata(config.path(config.paths.metadata))
                 problems = validate_business_metadata(metadata, baseline["technical_schema"])
                 _print({"tables": len(metadata.tables), "columns": len(metadata.columns), "business_terms": len(metadata.terms),
-                        "problems": problems})
+                        "word_counts": definition_lengths(metadata), "problems": problems})
                 return 1 if problems else 0
             from .metadata.prepare import prepare_snapshots, prepare_technical
             _print(prepare_technical(config) if args.action == "technical" else prepare_snapshots(config))
