@@ -1,0 +1,17 @@
+table,definition,row_meaning,relationships,source_url
+actor,Daftar pemeran film.,Satu baris mewakili satu pemeran.,Dirujuk oleh film_actor untuk mencatat film yang dibintangi.,https://dev.mysql.com/doc/sakila/en/sakila-structure-tables-actor.html
+address,"Alamat pelanggan, staf, dan toko.",Satu baris mewakili satu alamat.,"Merujuk city; dirujuk oleh customer, staff, dan store.",https://dev.mysql.com/doc/sakila/en/sakila-structure-tables-address.html
+category,Daftar kategori film.,Satu baris mewakili satu kategori.,Dirujuk oleh film_category untuk mengelompokkan film.,https://dev.mysql.com/doc/sakila/en/sakila-structure-tables-category.html
+city,Daftar kota.,Satu baris mewakili satu kota.,Merujuk country; dirujuk oleh address.,https://dev.mysql.com/doc/sakila/en/sakila-structure-tables-city.html
+country,Daftar negara.,Satu baris mewakili satu negara.,Dirujuk oleh city.,https://dev.mysql.com/doc/sakila/en/sakila-structure-tables-country.html
+customer,Daftar pelanggan penyewaan.,Satu baris mewakili satu pelanggan terdaftar.,Merujuk store dan address; dirujuk oleh rental dan payment.,https://dev.mysql.com/doc/sakila/en/sakila-structure-tables-customer.html
+film,Katalog judul film.,Satu baris mewakili satu judul film.,"Merujuk language; dirujuk oleh inventory, film_actor, dan film_category.",https://dev.mysql.com/doc/sakila/en/sakila-structure-tables-film.html
+film_actor,Pasangan film dan pemeran.,Satu baris mewakili satu pemeran pada satu film.,Menghubungkan actor dengan film.,https://dev.mysql.com/doc/sakila/en/sakila-structure-tables-film_actor.html
+film_category,Pasangan film dan kategori.,Satu baris mewakili satu kategori pada satu film.,Menghubungkan film dengan category.,https://dev.mysql.com/doc/sakila/en/sakila-structure-tables-film_category.html
+film_text,Teks pencarian film.,Satu baris mewakili teks pencarian satu film.,Tanpa kunci asing; isinya disalin dari film oleh trigger.,https://dev.mysql.com/doc/sakila/en/sakila-structure-tables-film_text.html
+inventory,Salinan film di toko.,Satu baris mewakili satu salinan fisik pada satu toko.,Merujuk film dan store; dirujuk oleh rental.,https://dev.mysql.com/doc/sakila/en/sakila-structure-tables-inventory.html
+language,Daftar bahasa film.,Satu baris mewakili satu bahasa.,Dirujuk oleh film melalui language_id dan original_language_id.,https://dev.mysql.com/doc/sakila/en/sakila-structure-tables-language.html
+payment,Catatan pembayaran pelanggan.,Satu baris mewakili satu kejadian pembayaran.,"Merujuk customer, staff, dan rental.",https://dev.mysql.com/doc/sakila/en/sakila-structure-tables-payment.html
+rental,Catatan transaksi penyewaan.,Satu baris mewakili satu penyewaan atas satu salinan.,"Merujuk inventory, customer, dan staff; dirujuk oleh payment.",https://dev.mysql.com/doc/sakila/en/sakila-structure-tables-rental.html
+staff,Daftar staf toko.,Satu baris mewakili satu anggota staf.,"Merujuk address dan store; dirujuk oleh store, rental, dan payment.",https://dev.mysql.com/doc/sakila/en/sakila-structure-tables-staff.html
+store,Daftar toko penyewaan.,Satu baris mewakili satu toko.,"Merujuk staff dan address; dirujuk oleh customer, staff, dan inventory.",https://dev.mysql.com/doc/sakila/en/sakila-structure-tables-store.html
