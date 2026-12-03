@@ -49,7 +49,8 @@ def test_valid_metadata_renders_each_condition_with_the_same_components(tmp_path
 
 
 @pytest.mark.parametrize("column, problem", [
-    (["film", "length", "Durasi pemutaran film yang tercatat pada katalog.", "Menit.", "Positif.", "Boleh kosong.", "Atribut.", URL], "definition"),
+    (["film", "length", "Durasi pemutaran film. Satuan menit.", "Menit.", "Positif.", "Boleh kosong.", "Atribut.", URL], "definition"),
+    (["film", "length", "Durasi: pemutaran film.", "Menit.", "Positif.", "Boleh kosong.", "Atribut.", URL], "definition"),
     (["film", "length", "Durasi pemutaran film.", "Menit.", "", "Boleh kosong.", "Atribut.", URL], "values: empty"),
     (["film", "length", "Durasi pemutaran film.", "Menit.", "Positif", "Boleh kosong.", "Atribut.", URL], "values: must be one line"),
     (["film", "length", "Durasi pemutaran film.", "Menit.", "Positif.", "Selalu terisi.", "Atribut.", URL], "nulls: must say"),

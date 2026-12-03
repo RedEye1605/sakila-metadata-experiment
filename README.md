@@ -59,15 +59,17 @@ The DataHub SDK pins an older SQLGlot than the SQL policy uses, so DataHub and M
 ## Business metadata rubric
 
 Every element of one kind has the same components, in the same order, and none is empty
-(`text-to-sql metadata check` enforces this):
+(`text-to-sql metadata check` enforces this and reports the word counts of S1 and S2):
 
 | Level | Tables | Columns |
 |---|---|---|
-| S1 | Definition (2–5 words) | Definition (2–5 words) |
+| S1 | Definition: one phrase with the essential meaning | Definition: one phrase with the essential meaning |
 | S2 | Definition + Isi baris + Hubungan | Definition + Format + Nilai + Kosong + Peran |
 | S3 | S2 + business rule cards: Istilah, Definisi, Aturan, Pengecualian, Sumber | |
 
 The files are `data/metadata/tables.csv`, `columns.csv`, and `business_terms.csv`.
+S1 follows the ISO/IEC 11179-4 rules for data definitions (a concise descriptive phrase that
+states the essential meaning, without usage information); no word count is imposed.
 
 ## Running the experiment
 

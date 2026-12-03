@@ -2,11 +2,11 @@
 
 Every element of one kind has the same components, in the same order, and none may be empty:
 
-* S1, short definition (tables and columns): one noun phrase of 2-5 words that states what
-  the element is. ISO/IEC 11179-4:2004 requires a descriptive phrase (4.1 c) that states the
-  essential meaning (4.2 a), is concise (4.2 c), and carries no usage information (4.2 e); it
-  gives no word count, so 2-5 words is the operational bound of such a phrase (a head noun
-  with its modifier, without the units, values, or roles that belong to S2).
+* S1, short definition (tables and columns): one noun phrase that states what the element
+  is, following ISO/IEC 11179-4:2004: a descriptive phrase (4.1 c) that states the essential
+  meaning (4.2 a), is concise (4.2 c), and carries no usage information (4.2 e). Units, values,
+  and roles belong to S2. The standard sets no word count, so none is imposed; the resulting
+  lengths are reported as a measurement (``definition_lengths``).
 * S2, detailed description = S1 plus fixed components (ISO/IEC 11179-4, 4.2 g: the same
   terminology and logical structure for related definitions).
   - Column: Format, Nilai (valid values), Kosong (whether NULL is allowed and what it means),
@@ -27,8 +27,6 @@ import re
 from dataclasses import dataclass, fields
 from pathlib import Path
 
-DEFINITION_WORDS = (2, 5)
-MAX_COMPONENT_WORDS = 30
 GLOSSARY_URN_PREFIX = "urn:li:glossaryTerm:sakila."
 
 # Labels shown to the model, in the fixed order of the rubric.
@@ -123,8 +121,6 @@ def _check_sentence(where: str, text: str, problems: list[str]) -> None:
         problems.append(f"{where}: empty")
     elif not text.endswith(".") or "\n" in text:
         problems.append(f"{where}: must be one line ending with a period")
-    elif word_count(text) > MAX_COMPONENT_WORDS:
-        problems.append(f"{where}: more than {MAX_COMPONENT_WORDS} words")
 
 
 def validate_business_metadata(metadata: BusinessMetadata, technical_schema: dict) -> list[str]:
@@ -141,9 +137,8 @@ def validate_business_metadata(metadata: BusinessMetadata, technical_schema: dic
             problems.append(f"{label}: coverage differs from the schema (missing {missing}, unknown {extra})")
     nullable = {f"{table['name']}.{column['name']}": column.get("nullable") for table in technical_schema["tables"] for column in table["columns"]}
     for item in metadata.tables + metadata.columns:
-        low, high = DEFINITION_WORDS
-        if not item.definition.endswith(".") or not low <= word_count(item.definition) <= high or any(mark in item.definition for mark in ":;"):
-            problems.append(f"{item.target}.definition: one phrase of {low}-{high} words ending with a period")
+        if not item.definition.endswith(".") or item.definition.count(".") != 1 or any(mark in item.definition for mark in ":;\n"):
+            problems.append(f"{item.target}.definition: one phrase ending with a period, without ':' or ';'")
         if isinstance(item, ColumnMetadata) and nullable.get(item.target) is not None:
             if nullable[item.target] != item.nulls.startswith("Boleh kosong") or (not nullable[item.target] and item.nulls != "Selalu terisi."):
                 problems.append(f"{item.target}.nulls: must say 'Selalu terisi.' for NOT NULL or start with 'Boleh kosong' for NULL columns")
@@ -171,6 +166,18 @@ def validate_business_metadata(metadata: BusinessMetadata, technical_schema: dic
     if len({t.term for t in metadata.terms}) != len(metadata.terms):
         problems.append("business_terms: duplicate term names")
     return problems
+
+
+def definition_lengths(metadata: BusinessMetadata) -> dict:
+    """Word counts of S1 definitions and S2 descriptions, reported as a measurement, not a rule."""
+    def summary(values: list[int]) -> dict:
+        ordered = sorted(values)
+        middle = len(ordered) // 2
+        median = ordered[middle] if len(ordered) % 2 else (ordered[middle - 1] + ordered[middle]) / 2
+        return {"min": ordered[0], "median": median, "max": ordered[-1], "mean": round(sum(ordered) / len(ordered), 1)}
+    items = metadata.tables + metadata.columns
+    return {"S1": summary([word_count(item.definition) for item in items]),
+            "S2": summary([word_count(detailed_description(item)) for item in items])}
 
 
 def short_description(item: TableMetadata | ColumnMetadata) -> str:
