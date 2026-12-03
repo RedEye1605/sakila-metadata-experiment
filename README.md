@@ -85,7 +85,7 @@ docker compose --env-file secrets/datahub.env -f infra/datahub/compose.yaml --pr
 environments/metadata/.venv/bin/python infra/datahub/bootstrap_token.py
 uv run text-to-sql metadata technical      # technical metadata into DataHub
 uv run text-to-sql metadata snapshots      # S0-S3 through MCP
-docker compose -f infra/datahub/compose.yaml --profile quickstart stop
+docker compose --env-file secrets/datahub.env -f infra/datahub/compose.yaml --profile quickstart stop
 docker compose -f infra/llm/compose.yaml up -d
 uv run text-to-sql experiment check        # inputs, reference results, token budgets; no generation
 uv run text-to-sql experiment run          # 600 trials; resumable
